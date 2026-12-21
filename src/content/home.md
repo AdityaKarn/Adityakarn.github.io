@@ -1,8 +1,7 @@
 ---
 avatarImage:
   src: './avatar.jpg'
-  alt: 'My avatar'
-githubCalendar: 'stelcodes'
+  alt: 'Photo of Aditya Kumar'
 ---
 
-This is Aditya and i love data !
+Software Engineer building backend services, data platforms and agentic AI applications.

@@ -1,76 +1,204 @@
 ---
+import { Image } from 'astro:assets'
 import Layout from '~/layouts/Layout.astro'
-import { getSortedPosts } from '~/utils'
-import { getCollection, render } from 'astro:content'
-import PostPreview from '~/components/PostPreview.astro'
-import Pagination from '~/components/Pagination.astro'
-import BlockHeader from '~/components/BlockHeader.astro'
-import HomeBanner from '~/components/HomeBanner.astro'
-import siteConfig from '~/site.config'
-import TagsSection from '~/components/TagsSection.astro'
-import SeriesSection from '~/components/SeriesSection.astro'
+import SectionHeading from '~/components/SectionHeading.astro'
+import ProjectCard from '~/components/ProjectCard.astro'
+import IconChevronsRight from '~/icons/chevrons-right.svg'
+import avatar from '~/content/avatar.jpg'
+import { getProjects } from '~/utils'
+import {
+  profile,
+  resumeUrl,
+  metrics,
+  experience,
+  skills,
+  education,
+  achievements,
+  rich,
+} from '~/data/profile'
 
-const home = await getCollection('home')
-let HomeContent
-let homeAvatarImage
-let homeGithubCalendar
-if (home.length > 0) {
-  const homeEntry = home[0]
-  const { Content } = await render(homeEntry)
-  HomeContent = Content
-  homeAvatarImage = homeEntry.data.avatarImage
-  homeGithubCalendar = homeEntry.data.githubCalendar
-}
-const sortedPosts = await getSortedPosts()
-const postsHaveTags = sortedPosts.some(
-  (post) => post.data.tags && post.data.tags.length > 0,
-)
-
-const postsHaveSeries = sortedPosts.some((post) => post.data.series)
+const projects = await getProjects()
+const featuredWork = projects.filter((p) => p.data.category === 'work' && p.data.featured)
+const sideProjects = projects.filter((p) => p.data.category === 'personal' && p.data.featured)
 ---
 
-<Layout>
-  {
-    HomeContent && (
-      <HomeBanner avatarImage={homeAvatarImage} >
-        <HomeContent />
-      </HomeBanner>
-    )
-  }
-  {
-    postsHaveSeries && (
-      <section>
-        <BlockHeader>Series</BlockHeader>
-        <SeriesSection posts={sortedPosts} />
-      </section>
-    )
-  }
-  {
-    postsHaveTags && (
-      <section>
-        <BlockHeader>Tags</BlockHeader>
-        <TagsSection posts={sortedPosts} />
-      </section>
-    )
-  }
-  {
-    sortedPosts.length > 0 && (
-      <section>
-        <BlockHeader>Latest Posts</BlockHeader>
-        {sortedPosts
-          .reverse()
-          .slice(0, Math.floor(siteConfig.pageSize / 2))
-          .map((post) => (
-            <PostPreview post={post} />
-          ))}
-        <Pagination nextLink="/posts" nextText="Archive" />
-      </section>
-    )
-  }
-</Layout>
+<Layout
+  fullTitle={`${profile.name} | Software Engineer, Data & AI Platforms`}
+  description="Aditya Kumar is a Software Engineer (SDE-II) at Walmart Global Tech building backend services, large-scale data platforms (Spark, Iceberg, Airflow, BigQuery on GCP) and agentic AI applications."
+>
+  <!-- Hero -->
+  <section class="mt-8 md:mt-10 md:mx-2">
+    <div class="flex flex-col-reverse sm:flex-row sm:items-center gap-6 sm:gap-8">
+      <div class="flex-1">
+        <p class="text-sm text-foreground/60 mb-2">
+          <span class="text-accent">$</span> whoami
+        </p>
+        <h1 class="text-3xl sm:text-4xl text-heading1 font-bold mb-3">{profile.name}</h1>
+        <p class="text-lg text-accent font-semibold mb-1">
+          {profile.role} @ {profile.company}
+        </p>
+        <p class="text-sm text-foreground/70">
+          Backend · Data Platforms · Agentic AI
+        </p>
+        <p class="text-sm text-foreground/70 mt-1">
+          {profile.location} · {profile.availability}
+        </p>
+      </div>
+      <Image
+        priority
+        src={avatar}
+        alt={`Photo of ${profile.name}`}
+        class="rounded-full border-8 border-accent/15 size-32 sm:size-36 aspect-square box-content shrink-0 object-cover"
+        widths={[288]}
+        height={144}
+        width={144}
+      />
+    </div>
+    <p class="mt-6 text-base/7" set:html={rich(profile.summary)} />
+    <div class="flex flex-wrap gap-3 mt-6">
+      <a class="button" href={`mailto:${profile.email}`}>Email me</a>
+      {
+        resumeUrl && (
+          <a class="button" href={resumeUrl} target="_blank" rel="noopener noreferrer">
+            Resume (PDF)
+          </a>
+        )
+      }
+      <a class="button" href={profile.linkedin} target="_blank" rel="noopener noreferrer"
+        >LinkedIn ↗</a
+      >
+      <a class="button" href={profile.github} target="_blank" rel="noopener noreferrer"
+        >GitHub ↗</a
+      >
+    </div>
+  </section>
 
-<style is:global>
-  a.heading-anchor {
-    display: none !important;
-  }
-</style>
+  <!-- Impact -->
+  <SectionHeading id="impact">Impact at a glance</SectionHeading>
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 md:mx-2">
+    {
+      metrics.map((m) => (
+        <div class="p-4 bg-accent/6 rounded-xl">
+          <p class="text-xl sm:text-2xl text-accent font-bold">{m.value}</p>
+          <p class="text-xs sm:text-sm text-foreground/75 mt-1">{m.label}</p>
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- Selected work -->
+  <SectionHeading id="work">Selected work</SectionHeading>
+  <p class="text-sm text-foreground/60 mb-5 md:mx-2">
+    Case studies from Walmart Global Tech. Details are generalized; no proprietary
+    information is shared.
+  </p>
+  <div class="grid gap-5 sm:grid-cols-2">
+    {featuredWork.map((project) => <ProjectCard project={project} />)}
+  </div>
+  <div class="mt-6">
+    <a class="button flex items-center !pl-3.5" href="/projects">
+      All projects
+      <IconChevronsRight class="size-5 ml-2" />
+    </a>
+  </div>
+
+  <!-- Experience -->
+  <SectionHeading id="experience">Experience</SectionHeading>
+  <ol class="md:mx-2">
+    {
+      experience.map((job) => (
+        <li class="relative pl-6 pb-8 last:pb-0 border-l-2 border-accent/25">
+          <span class="absolute -left-[7px] top-1.5 size-3 rounded-full bg-accent" />
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-x-4">
+            <h3 class="text-lg text-heading1 font-semibold">{job.role}</h3>
+            <p class="text-sm text-foreground/60 shrink-0">{job.period}</p>
+          </div>
+          <p class="text-accent mb-3">
+            {job.company} <span class="text-foreground/60 text-sm">· {job.location}</span>
+          </p>
+          <ul class="list-disc pl-5 marker:text-list space-y-2 text-sm/6">
+            {job.bullets.map((b) => (
+              <li set:html={rich(b)} />
+            ))}
+          </ul>
+        </li>
+      ))
+    }
+  </ol>
+
+  <!-- Side projects -->
+  <SectionHeading id="side-projects">Side projects</SectionHeading>
+  <div class="grid gap-5 sm:grid-cols-2">
+    {sideProjects.map((project) => <ProjectCard project={project} />)}
+  </div>
+
+  <!-- Skills -->
+  <SectionHeading id="skills">Skills</SectionHeading>
+  <dl class="md:mx-2 space-y-5">
+    {
+      skills.map((s) => (
+        <div>
+          <dt class="text-heading2 font-semibold mb-2">{s.group}</dt>
+          <dd>
+            <ul class="flex flex-wrap gap-2 text-sm">
+              {s.items.map((item) => (
+                <li class="py-1 px-3 bg-accent/3 border-1 border-accent/20 text-accent/90 rounded-2xl">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <!-- Education & recognition -->
+  <SectionHeading id="education">Education & recognition</SectionHeading>
+  <div class="md:mx-2 space-y-6">
+    <div>
+      <div class="flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-x-4">
+        <h3 class="text-lg text-heading1 font-semibold">{education.school}</h3>
+        <p class="text-sm text-foreground/60 shrink-0">{education.period}</p>
+      </div>
+      <p class="text-sm/6">
+        {education.degree} · <span class="text-accent">{education.grade}</span> · {
+          education.location
+        }
+      </p>
+    </div>
+    <ul class="space-y-4">
+      {
+        achievements.map((a) => (
+          <li class="pl-4 border-l-2 border-accent/40">
+            <p class="font-semibold text-heading2">
+              {a.url ? (
+                <a href={a.url} target="_blank" rel="noopener noreferrer" class="underline">
+                  {a.title} ↗
+                </a>
+              ) : (
+                a.title
+              )}
+            </p>
+            <p class="text-sm/6 text-foreground/90">{a.detail}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <!-- Contact -->
+  <SectionHeading id="contact">Get in touch</SectionHeading>
+  <div class="md:mx-2">
+    <p class="text-base/7">
+      Always happy to talk about backend systems, data platforms and applied AI. The
+      fastest way to reach me is email.
+    </p>
+    <div class="flex flex-wrap gap-3 mt-5">
+      <a class="button" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <a class="button" href={profile.linkedin} target="_blank" rel="noopener noreferrer"
+        >LinkedIn ↗</a
+      >
+    </div>
+  </div>
+</Layout>

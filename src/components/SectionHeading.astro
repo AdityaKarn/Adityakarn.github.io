@@ -1,0 +1,13 @@
+---
+interface Props {
+  id: string
+}
+const { id } = Astro.props
+---
+
+<div class="mt-12 md:mt-14 mb-6 scroll-mt-6" id={id}>
+  <h2 class="text-accent text-[1.5rem] pb-2.5 pl-1 font-semibold">
+    <slot />
+  </h2>
+  <div class="border-1 border-accent/30 rounded-xl h-1 w-full"></div>
+</div>

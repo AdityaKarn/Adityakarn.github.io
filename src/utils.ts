@@ -329,3 +329,8 @@ export function getPostSequenceContext(
   const next = index < posts.length - 1 ? posts[index + 1] : undefined
   return { index, prev, next }
 }
+
+export async function getProjects() {
+  const projects = await getCollection('projects')
+  return projects.sort((a, b) => a.data.order - b.data.order)
+}

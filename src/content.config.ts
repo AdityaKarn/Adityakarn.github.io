@@ -50,8 +50,27 @@ const addendumCollection = defineCollection({
     }),
 })
 
+const projectsCollection = defineCollection({
+  loader: glob({ pattern: ['**/*.md', '**/*.mdx'], base: './src/content/projects' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    category: z.enum(['work', 'personal']),
+    org: z.string().optional(),
+    period: z.string().optional(),
+    role: z.string().optional(),
+    stack: z.array(z.string()).default([]),
+    metrics: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+    links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+    note: z.string().optional(),
+    order: z.number(),
+    featured: z.boolean().default(false),
+  }),
+})
+
 export const collections = {
   posts: postsCollection,
+  projects: projectsCollection,
   home: homeCollection,
   addendum: addendumCollection,
 }

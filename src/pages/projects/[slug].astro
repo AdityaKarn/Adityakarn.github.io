@@ -1,0 +1,157 @@
+---
+import type { GetStaticPaths } from 'astro'
+import { render } from 'astro:content'
+import Layout from '~/layouts/Layout.astro'
+import ScrollUpButton from '~/components/ScrollUpButton.astro'
+import DividerText from '~/components/DividerText.astro'
+import IconChevronsLeft from '~/icons/chevrons-left.svg'
+import IconChevronsRight from '~/icons/chevrons-right.svg'
+import { getProjects } from '~/utils'
+import { profile } from '~/data/profile'
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects()
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      prev: i > 0 ? projects[i - 1] : undefined,
+      next: i < projects.length - 1 ? projects[i + 1] : undefined,
+    },
+  }))
+}) satisfies GetStaticPaths
+
+const { project, prev, next } = Astro.props
+const data = project.data
+const { Content } = await render(project)
+const isWork = data.category === 'work'
+---
+
+<Layout title={data.title} description={data.summary} tags={data.stack}>
+  <article class="max-w-full py-7.5" data-pagefind-body>
+    <div class="md:mx-2">
+      <a href="/projects" class="text-sm text-accent/80 hover:underline">← All projects</a>
+      <h1 class="mt-4 mb-4 text-[1.75rem] leading-tight text-heading1 font-semibold">
+        # {data.title}
+      </h1>
+      <p class="text-base/7 text-foreground/90 mb-5">{data.summary}</p>
+
+      <dl class="my-2 border-l-2 border-accent/80 pl-4 py-2 grid gap-y-2 text-sm">
+        {
+          data.org && (
+            <div class="flex flex-wrap gap-x-2">
+              <dt class="text-foreground/60">Where:</dt>
+              <dd>{data.org}</dd>
+            </div>
+          )
+        }
+        {
+          data.period && (
+            <div class="flex flex-wrap gap-x-2">
+              <dt class="text-foreground/60">When:</dt>
+              <dd>{data.period}</dd>
+            </div>
+          )
+        }
+        {
+          data.role && (
+            <div class="flex flex-wrap gap-x-2">
+              <dt class="text-foreground/60">Role:</dt>
+              <dd>{data.role}</dd>
+            </div>
+          )
+        }
+        {
+          data.stack.length > 0 && (
+            <div class="flex flex-wrap gap-x-2 gap-y-2 items-center">
+              <dt class="text-foreground/60">Stack:</dt>
+              {data.stack.map((tech) => (
+                <dd class="py-0.5 px-2 border-1 border-accent/20 text-accent/90 rounded-2xl text-xs">
+                  {tech}
+                </dd>
+              ))}
+            </div>
+          )
+        }
+      </dl>
+
+      {
+        data.metrics.length > 0 && (
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 my-6">
+            {data.metrics.map((m) => (
+              <div class="p-4 bg-accent/6 rounded-xl">
+                <p class="text-xl text-accent font-bold">{m.value}</p>
+                <p class="text-xs text-foreground/70 mt-1">{m.label}</p>
+              </div>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        data.links.length > 0 && (
+          <div class="flex flex-wrap gap-3 my-5">
+            {data.links.map((link) => (
+              <a class="button text-sm" href={link.url} target="_blank" rel="noopener noreferrer">
+                {link.label} ↗
+              </a>
+            ))}
+          </div>
+        )
+      }
+      {data.note && <p class="text-xs text-foreground/60 -mt-2 mb-5">{data.note}</p>}
+      {
+        isWork && (
+          <p class="text-xs text-foreground/60 mb-2">
+            Work project at {data.org}. Details are generalized; no proprietary information is
+            shared.
+          </p>
+        )
+      }
+    </div>
+
+    <div class="mt-6 mb-5 prose">
+      <Content />
+    </div>
+  </article>
+
+  <section
+    class="md:mx-2 my-6 p-5 border-2 border-accent/15 rounded-xl flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between"
+  >
+    <p class="text-base/7">Want to talk about this work?</p>
+    <div class="flex flex-wrap gap-3">
+      <a class="button text-sm" href={`mailto:${profile.email}`}>Email me</a>
+      <a class="button text-sm" href={profile.linkedin} target="_blank" rel="noopener noreferrer"
+        >LinkedIn ↗</a
+      >
+    </div>
+  </section>
+
+  {
+    (prev || next) && (
+      <section>
+        <DividerText text="More projects" />
+        <div class="flex flex-col sm:flex-row gap-3 justify-between">
+          {prev ? (
+            <a class="button !whitespace-normal items-center gap-2" href={`/projects/${prev.id}`}>
+              <IconChevronsLeft class="size-5 shrink-0" />
+              <span>{prev.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <a
+              class="button !whitespace-normal items-center gap-2 sm:text-right"
+              href={`/projects/${next.id}`}
+            >
+              <span>{next.data.title}</span>
+              <IconChevronsRight class="size-5 shrink-0" />
+            </a>
+          )}
+        </div>
+      </section>
+    )
+  }
+  <ScrollUpButton />
+</Layout>

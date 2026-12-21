@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import IconChevronsRight from '~/icons/chevrons-right.svg'
+
+interface Props {
+  project: CollectionEntry<'projects'>
+}
+
+const { project } = Astro.props
+const { title, summary, stack, metrics, org, period } = project.data
+const href = `/projects/${project.id}`
+const meta = [org, period].filter(Boolean).join(' · ')
+---
+
+<article
+  class="flex flex-col h-full p-5 border-2 border-accent/15 hover:border-accent/40 bg-accent/3 rounded-xl transition-colors"
+>
+  {meta && <p class="text-xs uppercase tracking-wide text-foreground/60 mb-2">{meta}</p>}
+  <h3 class="text-lg text-heading1 font-semibold leading-snug mb-3">
+    <a href={href} class="hover:underline">{title}</a>
+  </h3>
+  {
+    metrics.length > 0 && (
+      <div class="flex flex-wrap gap-x-5 gap-y-2 mb-3">
+        {metrics.slice(0, 2).map((m) => (
+          <p class="text-sm">
+            <span class="text-accent font-bold">{m.value}</span>{' '}
+            <span class="text-foreground/70">{m.label}</span>
+          </p>
+        ))}
+      </div>
+    )
+  }
+  <p class="text-sm/6 text-foreground/90 mb-4">{summary}</p>
+  <ul class="flex flex-wrap gap-2 mb-5 mt-auto text-xs">
+    {
+      stack.map((tech) => (
+        <li class="py-0.5 px-2 border-1 border-accent/20 text-accent/90 rounded-2xl">{tech}</li>
+      ))
+    }
+  </ul>
+  <div>
+    <a class="button flex items-center !pl-3.5 text-sm" href={href}>
+      Read case study
+      <IconChevronsRight class="size-4 ml-2" />
+    </a>
+  </div>
+</article>

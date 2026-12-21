@@ -103,7 +103,11 @@ export async function getStaticPaths() {
     .concat([
       {
         params: { slug: '__default' },
-        props: { pubDate: undefined, title: siteConfig.title, author: siteConfig.author },
+        props: {
+          pubDate: undefined,
+          title: siteConfig.author,
+          author: 'Software Engineer · Data & AI',
+        },
       },
     ])
 }
